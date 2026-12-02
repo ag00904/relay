@@ -26,7 +26,7 @@ drain_start = time.time()
 while True:
     stats = json.loads(get(f"{RELAY}/api/v1/stats"))
     outstanding = stats["PENDING"] + stats["IN_FLIGHT"] + stats["RETRY"]
-    if outstanding == 0 or time.time() - drain_start > 600:
+    if outstanding == 0 or time.time() - drain_start > 300:
         break
     time.sleep(0.5)
 drain_s = time.time() - drain_start
@@ -43,7 +43,7 @@ Measured automatically by GitHub Actions on every push to `main` (see `.github/w
 |---|---|
 | Run date (UTC) | {datetime.datetime.utcnow().strftime('%Y-%m-%d %H:%M')} |
 | Machine | GitHub-hosted runner, {cpus} vCPU, {platform.system()} |
-| Setup | Relay (1 instance) + PostgreSQL 16 + local receiver; k6 with 50 concurrent clients for {duration_s:.0f}s |
+| Setup | Relay (1 instance) + PostgreSQL 16 + local receiver; k6 publishing at a constant 1,000 events/s for {duration_s:.0f}s |
 | Events published | {published:,} |
 | Publish throughput | {published / duration_s:,.0f} events/s |
 | Publish API latency | median {lat['med']:.1f} ms, p95 {lat['p(95)']:.1f} ms, p99 {lat['p(99)']:.1f} ms |

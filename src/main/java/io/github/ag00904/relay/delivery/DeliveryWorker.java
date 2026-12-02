@@ -55,11 +55,28 @@ public class DeliveryWorker {
         if (!props.getWorker().isEnabled()) {
             return;
         }
-        // Keep draining while full batches come back, so a backlog clears without waiting for the next tick.
-        int processed;
-        do {
-            processed = pollOnce();
-        } while (processed == props.getWorker().getBatchSize());
+        // Several claim loops run side by side; each keeps draining while full batches come back,
+        // so a backlog clears without waiting for the next tick.
+        int loops = Math.max(1, props.getWorker().getConcurrency());
+        List<Future<?>> running = new java.util.ArrayList<>();
+        for (int i = 0; i < loops; i++) {
+            running.add(executor.submit(() -> {
+                int processed;
+                do {
+                    processed = pollOnce();
+                } while (processed == props.getWorker().getBatchSize());
+            }));
+        }
+        for (Future<?> f : running) {
+            try {
+                f.get();
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return;
+            } catch (Exception e) {
+                log.error("Poll loop failed", e);
+            }
+        }
     }
 
     /** Claims one batch and processes it. Public so tests can drive several pollers concurrently. */

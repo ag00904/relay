@@ -25,6 +25,7 @@ public class WebhookSender {
     public WebhookSender(RelayProperties props) {
         this.client = HttpClient.newBuilder()
                 .connectTimeout(Duration.ofMillis(props.getHttp().getConnectTimeoutMs()))
+                .version(HttpClient.Version.HTTP_1_1)
                 .followRedirects(HttpClient.Redirect.NEVER)
                 .build();
         this.requestTimeout = Duration.ofMillis(props.getHttp().getRequestTimeoutMs());

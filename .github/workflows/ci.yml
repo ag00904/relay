@@ -67,6 +67,12 @@ jobs:
         run: k6 run load-test/publish.js
       - name: Write report
         run: python3 load-test/report.py | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Error breakdown
+        if: always()
+        env:
+          PGPASSWORD: relay
+        run: |
+          psql -h 127.0.0.1 -U relay -d relay -c "SELECT status_code, left(error, 80) AS error, count(*) FROM delivery_attempt WHERE status_code IS NULL OR status_code >= 300 GROUP BY 1, 2 ORDER BY 3 DESC LIMIT 10" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Commit results
         if: github.ref == 'refs/heads/main'
         run: |

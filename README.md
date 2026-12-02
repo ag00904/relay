@@ -87,6 +87,7 @@ mvn verify                       # tests (needs Docker for Testcontainers)
 |---|---|---|
 | `relay.worker.poll-interval-ms` | 200 | Time between polls when the queue is empty |
 | `relay.worker.batch-size` | 100 | Deliveries claimed per poll |
+| `relay.worker.concurrency` | 4 | Claim loops running in parallel |
 | `relay.worker.lease-seconds` | 60 | How long a claim is held before another worker may take it |
 | `relay.retry.max-attempts` | 8 | Attempts before a delivery is `DEAD` |
 | `relay.retry.base-delay-ms` | 2000 | First retry delay; doubles each attempt |

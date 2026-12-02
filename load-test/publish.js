@@ -1,4 +1,4 @@
-// k6 load test: publish events as fast as 50 concurrent clients can, for 60 seconds.
+// k6 load test: publish 1,000 events/s for 60 seconds while Relay delivers them.
 // Run: k6 run load-test/publish.js  (expects Relay on :8080 and load-test/receiver.py on :9000)
 import http from 'k6/http';
 import { check } from 'k6';
@@ -8,7 +8,14 @@ const RECEIVER = __ENV.RECEIVER_URL || 'http://127.0.0.1:9000/hook';
 
 export const options = {
   scenarios: {
-    publish: { executor: 'constant-vus', vus: 50, duration: '60s' },
+    publish: {
+      executor: 'constant-arrival-rate',
+      rate: 1000,
+      timeUnit: '1s',
+      duration: '60s',
+      preAllocatedVUs: 100,
+      maxVUs: 400,
+    },
   },
   summaryTrendStats: ['avg', 'med', 'p(95)', 'p(99)', 'max'],
   thresholds: {

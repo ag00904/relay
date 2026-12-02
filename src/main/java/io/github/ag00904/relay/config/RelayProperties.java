@@ -26,6 +26,7 @@ public class RelayProperties {
         private long pollIntervalMs = 200;
         private int batchSize = 100;
         private int leaseSeconds = 60;
+        private int concurrency = 4;
 
         public boolean isEnabled() { return enabled; }
         public void setEnabled(boolean enabled) { this.enabled = enabled; }
@@ -35,6 +36,8 @@ public class RelayProperties {
         public void setBatchSize(int batchSize) { this.batchSize = batchSize; }
         public int getLeaseSeconds() { return leaseSeconds; }
         public void setLeaseSeconds(int leaseSeconds) { this.leaseSeconds = leaseSeconds; }
+        public int getConcurrency() { return concurrency; }
+        public void setConcurrency(int concurrency) { this.concurrency = concurrency; }
     }
 
     public static class Retry {
