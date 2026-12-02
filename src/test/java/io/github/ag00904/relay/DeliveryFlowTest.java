@@ -1,5 +1,6 @@
 package io.github.ag00904.relay;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import io.github.ag00904.relay.delivery.DeliveryStatus;
 import io.github.ag00904.relay.delivery.Signatures;
 import io.github.ag00904.relay.support.PostgresTestBase;
@@ -49,7 +50,7 @@ class DeliveryFlowTest extends PostgresTestBase {
     }
 
     @Test
-    void deliversSignedWebhook() {
+    void deliversSignedWebhook() throws Exception {
         String type = uniqueType();
         String path = "/ok/" + type;
         Map<?, ?> endpoint = createEndpoint(receiver.url(path), type);
@@ -61,7 +62,8 @@ class DeliveryFlowTest extends PostgresTestBase {
         assertThat(delivery.get("attempts")).isEqualTo(1);
         TestReceiver.Received got = receiver.received().stream()
                 .filter(r -> r.path().equals(path)).findFirst().orElseThrow();
-        assertThat(got.body()).isEqualTo("{\"orderId\":42}");
+        // PostgreSQL JSONB normalises whitespace, so compare the JSON itself, not the raw text.
+        assertThat(new ObjectMapper().readTree(got.body())).isEqualTo(new ObjectMapper().readTree("{\"orderId\":42}"));
         assertThat(Signatures.verify(secret, got.signature(), got.body())).isTrue();
     }
 
