@@ -19,6 +19,8 @@ jobs:
           java-version: '21'
           cache: maven
       - name: Unit and integration tests (Testcontainers PostgreSQL)
+        env:
+          DOCKER_API_VERSION: '1.44'
         run: mvn -B verify
       - uses: actions/upload-artifact@v4
         if: always()
