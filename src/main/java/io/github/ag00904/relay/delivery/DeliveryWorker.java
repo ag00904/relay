@@ -69,7 +69,7 @@ public class DeliveryWorker {
         if (batch.isEmpty()) {
             return 0;
         }
-        List<Future<?>> futures = batch.stream().map(d -> executor.submit(() -> process(d))).toList();
+        List<Future<?>> futures = batch.stream().<Future<?>>map(d -> executor.submit(() -> process(d))).toList();
         for (Future<?> f : futures) {
             try {
                 f.get();
