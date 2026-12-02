@@ -1,0 +1,37 @@
+spring:
+  application:
+    name: relay
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/relay}
+    username: ${DATABASE_USERNAME:relay}
+    password: ${DATABASE_PASSWORD:relay}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:20}
+  threads:
+    virtual:
+      enabled: true
+
+server:
+  port: ${PORT:8080}
+  shutdown: graceful
+
+relay:
+  worker:
+    enabled: true
+    poll-interval-ms: 200
+    batch-size: 100
+    lease-seconds: 60
+  retry:
+    max-attempts: 8
+    base-delay-ms: 2000
+    max-delay-ms: 3600000
+    jitter: 0.2
+  http:
+    connect-timeout-ms: 2000
+    request-timeout-ms: 5000
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
